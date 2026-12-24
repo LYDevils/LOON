@@ -1,4 +1,4 @@
-// JavRate 分片补签名 v2：签名约 30 秒过期，过期时自动重抓 player 页刷新。
+// JavRate 分片补签名 v3：签名约 30 秒过期，剩余 15 秒即提前续签（减少拉进度撞上续签等待），过期时自动重抓 player 页刷新。
 // 1) 拦截 www.javrate.com/player/v2*：存下 player URL（刷新签名用）。
 // 2) cloud-hot playlist 带 token：存 "目录前缀\nquery"（query 含 expires）。
 // 3) 分片/子 playlist 无 token：签名未过期直接拼；已过期/将过期则
@@ -62,7 +62,7 @@
 
   var exp = expiresOf(savedQuery);
   var now = Math.floor(Date.now() / 1000);
-  if (!exp || exp - now > 8) { // 未过期（留 8 秒余量）直接拼
+  if (!exp || exp - now > 15) { // 剩余 >15 秒直接拼；<=15 提前续签，避开 seek 时才续
     applyQuery(prefix, savedQuery, relBase);
     return;
   }
@@ -73,19 +73,21 @@
     var waited = 0;
     (function poll() {
       var r2 = parseSaved($persistentStore.read("javrate_token"));
-      if (r2.query && expiresOf(r2.query) - Math.floor(Date.now() / 1000) > 8) {
+      if (r2.query && expiresOf(r2.query) - Math.floor(Date.now() / 1000) > 15) {
         applyQuery(r2.prefix, r2.query, relBase);
         return;
       }
       var failAt = parseInt($persistentStore.read("javrate_refresh_fail_at") || "0", 10);
       if (Math.floor(Date.now() / 1000) - failAt < 6) { applyQuery(prefix, savedQuery, relBase); return; }
-      waited += 500;
-      if (waited >= 5000) { applyQuery(prefix, savedQuery, relBase); return; }
-      setTimeout(poll, 500);
+      waited += 200;
+      if (waited >= 3000) { applyQuery(prefix, savedQuery, relBase); return; }
+      setTimeout(poll, 200);
     })();
     return;
   }
 
+  var failAt0 = parseInt($persistentStore.read("javrate_refresh_fail_at") || "0", 10);
+  if (now - failAt0 < 4) { applyQuery(prefix, savedQuery, relBase); return; } // 刚失败过，快速回退不干等
   var playerUrl = $persistentStore.read("javrate_player_url") || "";
   if (!playerUrl) { applyQuery(prefix, savedQuery, relBase); return; }
   $persistentStore.write(String(now), "javrate_refresh_at");
