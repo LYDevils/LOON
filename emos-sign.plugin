@@ -1,0 +1,25 @@
+#!name = emos 自动签到（自写版）
+#!desc = 在插件设置里直接填 Token（可视化），自动抓取登录密钥，每天定时签到领萝卜；支持多账号。
+#!author = Muse for Mia
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!tag = 签到,工具
+#!type = normal
+
+[Argument]
+tokens = input,"",type=string,tag=Token 密钥,desc=形如 11_xxx，多个账号用逗号分隔；留空则用自动抓取保存的
+remark = input,"主号",type=string,tag=账号备注,desc=只影响通知里的显示名
+time = input,"08:05",type=string,tag=签到时间,desc=24 小时制 HH:mm，过点未签会自动补签
+content = input,"早上好",type=string,tag=签到留言,desc=签到时发送的留言
+enabled = switch,true,type=boolean,tag=启用自动签到
+
+[Script]
+request if ${url} ~= /^https?:\/\/(api\.)?emos\.best\/api\// then script("https://raw.githubusercontent.com/LYDevils/LOON/main/emos-sign.js") with tag="emos抓密钥", timeout=30
+response if ${url} ~= /^https?:\/\/(api\.)?emos\.best\/api\/user\/resetToken/ then script("https://raw.githubusercontent.com/LYDevils/LOON/main/emos-sign.js") with tag="emos同步密钥", timeout=30, requires_body=true
+cron "5 * * * *" then script("https://raw.githubusercontent.com/LYDevils/LOON/main/emos-sign.js", {${tokens}, ${remark}, ${time}, ${content}, ${enabled}}) with tag="emos定时签到", timeout=300, enable=${enabled}
+generic then script("https://raw.githubusercontent.com/LYDevils/LOON/main/emos-sign.js", {${tokens}, ${remark}, ${content}, ${enabled}}) with tag="emos立即签到", timeout=300
+generic then script("https://raw.githubusercontent.com/LYDevils/LOON/main/emos-config.js", {${tokens}, ${remark}}) with tag="emos保存Token", timeout=30
+generic then script("https://raw.githubusercontent.com/LYDevils/LOON/main/emos-config.js", "list") with tag="emos查看账号", timeout=30
+
+[MitM]
+hostname = %APPEND% emos.best, api.emos.best
