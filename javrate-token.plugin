@@ -1,0 +1,13 @@
+#!name = JavRate 分片补签名
+#!desc = Rex 播放 JavRate 时，给 cloud-hot 分片请求自动拼上 playlist 的签名参数，否则分片 403 无法播放。
+#!author = Muse for Mia
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!tag = Rex,播放
+#!type = normal
+
+[Script]
+request if ${url} ~= /^https:\/\/cloud-hot-\d+\.avking\.xyz\// then script("https://raw.githubusercontent.com/LYDevils/LOON/main/javrate-token.js") with tag="JavRate补签名", timeout=10
+
+[MitM]
+hostname = %APPEND% cloud-hot-1.avking.xyz, cloud-hot-2.avking.xyz, cloud-hot-3.avking.xyz, cloud-hot-4.avking.xyz
