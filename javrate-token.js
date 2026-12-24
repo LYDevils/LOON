@@ -1,27 +1,121 @@
-// JavRate 分片补签名（轻量版）：只存最近一条签名，避免 JSON 解析开销。
-// playlist 带 token 时存 "目录前缀\nquery"；分片无 token 时直接拼上。
+// JavRate 分片补签名 v2：签名约 30 秒过期，过期时自动重抓 player 页刷新。
+// 1) 拦截 www.javrate.com/player/v2*：存下 player URL（刷新签名用）。
+// 2) cloud-hot playlist 带 token：存 "目录前缀\nquery"（query 含 expires）。
+// 3) 分片/子 playlist 无 token：签名未过期直接拼；已过期/将过期则
+//    用存下的 player URL 重新请求，解析新 playlist 的 query 后再拼。
 (function () {
   var url = ($request && $request.url) || "";
+
+  // ---- player 页：只存 URL ----
+  if (/^https:\/\/(www\.)?javrate\.com\/player\/v2/.test(url)) {
+    $persistentStore.write(url, "javrate_player_url");
+    $done({});
+    return;
+  }
+
   var q = url.indexOf("?");
   var path = q >= 0 ? url.slice(0, q) : url;
   var query = q >= 0 ? url.slice(q + 1) : "";
 
+  function rootPrefix(p) {
+    var dir = p.slice(0, p.lastIndexOf("/") + 1);
+    return dir.replace(/\/(720p|1080p|480p|360p)\/$/, "/");
+  }
+  function expiresOf(queryStr) {
+    var m = /(?:^|&)expires=(\d+)/.exec(queryStr || "");
+    if (!m) return 0;
+    var v = parseInt(m[1], 10);
+    if (v > 1000000000000) v = Math.floor(v / 1000); // 毫秒转秒
+    return v;
+  }
+  function applyQuery(prefix, queryStr, relBase) {
+    // 用新目录前缀 + 相对路径，目录变化时也能对上
+    var rel = path.slice((relBase || prefix).length);
+    $done({ url: prefix + rel + "?" + queryStr + (query ? "&" + query : "") });
+  }
+  // 存储格式：目录前缀\nquery[\n旧目录前缀(刷新后目录变化时的别名)]
+  function parseSaved(raw) {
+    var parts = (raw || "").split("\n");
+    return { prefix: parts[0] || "", query: parts[1] || "", alias: parts[2] || "" };
+  }
+  function relBaseOf(rec) {
+    if (rec.prefix && path.indexOf(rec.prefix) === 0) return rec.prefix;
+    if (rec.alias && path.indexOf(rec.alias) === 0) return rec.alias;
+    return "";
+  }
+
+  // ---- playlist 带签名：存下来 ----
   if (query.indexOf("token=") >= 0) {
     if (path.slice(-5) === ".m3u8") {
-      var dir = path.slice(0, path.lastIndexOf("/") + 1);
-      // 去掉画质子目录，得到视频根目录前缀，分片路径都以它开头
-      var trimmed = dir.replace(/\/(720p|1080p|480p|360p)\/$/, "/");
-      $persistentStore.write(trimmed + "\n" + query, "javrate_token");
+      $persistentStore.write(rootPrefix(path) + "\n" + query, "javrate_token");
     }
     $done({});
     return;
   }
 
-  var saved = $persistentStore.read("javrate_token") || "";
-  var nl = saved.indexOf("\n");
-  if (nl > 0 && path.indexOf(saved.slice(0, nl)) === 0) {
-    $done({ url: path + "?" + saved.slice(nl + 1) + (query ? "&" + query : "") });
+  // ---- 无签名请求：拼签名，过期先刷新 ----
+  var rec = parseSaved($persistentStore.read("javrate_token"));
+  var prefix = rec.prefix;
+  var savedQuery = rec.query;
+  var relBase = relBaseOf(rec);
+  if (!prefix || !savedQuery || !relBase) { $done({}); return; }
+
+  var exp = expiresOf(savedQuery);
+  var now = Math.floor(Date.now() / 1000);
+  if (!exp || exp - now > 8) { // 未过期（留 8 秒余量）直接拼
+    applyQuery(prefix, savedQuery, relBase);
     return;
   }
-  $done({});
+
+  // 已过期/将过期：刷新。并发分片只让一个去刷，其余等结果。
+  var lockAt = parseInt($persistentStore.read("javrate_refresh_at") || "0", 10);
+  if (now - lockAt < 6 && typeof setTimeout === "function") {
+    var waited = 0;
+    (function poll() {
+      var r2 = parseSaved($persistentStore.read("javrate_token"));
+      if (r2.query && expiresOf(r2.query) - Math.floor(Date.now() / 1000) > 8) {
+        applyQuery(r2.prefix, r2.query, relBase);
+        return;
+      }
+      var failAt = parseInt($persistentStore.read("javrate_refresh_fail_at") || "0", 10);
+      if (Math.floor(Date.now() / 1000) - failAt < 6) { applyQuery(prefix, savedQuery, relBase); return; }
+      waited += 500;
+      if (waited >= 5000) { applyQuery(prefix, savedQuery, relBase); return; }
+      setTimeout(poll, 500);
+    })();
+    return;
+  }
+
+  var playerUrl = $persistentStore.read("javrate_player_url") || "";
+  if (!playerUrl) { applyQuery(prefix, savedQuery, relBase); return; }
+  $persistentStore.write(String(now), "javrate_refresh_at");
+
+  $httpClient.get({
+    url: playerUrl,
+    headers: {
+      "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "zh-CN,zh-Hans;q=0.9",
+      "Referer": "https://www.javrate.com/"
+    }
+  }, function (error, response, data) {
+    var html = (!error && data) ? String(data) : "";
+    // 还原转义：\/ 、\u0026 、&amp;
+    html = html.replace(/\\\//g, "/").replace(/\\u0026/gi, "&").replace(/&amp;/g, "&");
+    var m = /https:\/\/cloud-hot-\d+\.avking\.xyz\/[^\s"'<>\\]+?\.m3u8\?[^\s"'<>\\]+/.exec(html);
+    if (m) {
+      var newUrl = m[0];
+      var nq = newUrl.indexOf("?");
+      var newPrefix = rootPrefix(newUrl.slice(0, nq));
+      var newQuery = newUrl.slice(nq + 1);
+      if (newQuery.indexOf("token=") >= 0) {
+        $persistentStore.write(newPrefix + "\n" + newQuery + "\n" + relBase, "javrate_token");
+        applyQuery(newPrefix, newQuery, relBase);
+        return;
+      }
+    }
+    // 刷新失败：拼旧签名（可能 403，但不比不拼差）；记失败时间让并发分片快速回退
+    $persistentStore.write(String(Math.floor(Date.now() / 1000)), "javrate_refresh_fail_at");
+    applyQuery(prefix, savedQuery, relBase);
+  });
 })();

@@ -1,5 +1,5 @@
 #!name = JavRate 分片补签名
-#!desc = Rex 播放 JavRate 时，给 cloud-hot 分片请求自动拼上 playlist 的签名参数，否则分片 403 无法播放。
+#!desc = Rex 播放 JavRate 时，给 cloud-hot 分片请求自动拼上 playlist 的签名参数；签名约 30 秒过期，过期时自动重抓 player 页刷新，避免播几秒就断。
 #!author = Muse for Mia
 #!system = iOS,iPadOS
 #!loon_version = 3.5.1(983)
@@ -7,7 +7,8 @@
 #!type = normal
 
 [Script]
-request if ${url} ~= /^https:\/\/cloud-hot-\d+\.avking\.xyz\/.*\.(m3u8|ts|m4s)(\?|$)/ then script("https://raw.githubusercontent.com/LYDevils/LOON/main/javrate-token.js") with tag="JavRate补签名", timeout=5
+request if ${url} ~= /^https:\/\/(www\.)?javrate\.com\/player\/v2/ then script("https://raw.githubusercontent.com/LYDevils/LOON/main/javrate-token.js") with tag="JavRate存播放页", timeout=5
+request if ${url} ~= /^https:\/\/cloud-hot-\d+\.avking\.xyz\/.*\.(m3u8|ts|m4s)(\?|$)/ then script("https://raw.githubusercontent.com/LYDevils/LOON/main/javrate-token.js") with tag="JavRate补签名", timeout=15
 
 [MitM]
-hostname = %APPEND% cloud-hot-1.avking.xyz, cloud-hot-2.avking.xyz, cloud-hot-3.avking.xyz, cloud-hot-4.avking.xyz
+hostname = %APPEND% cloud-hot-1.avking.xyz, cloud-hot-2.avking.xyz, cloud-hot-3.avking.xyz, cloud-hot-4.avking.xyz, www.javrate.com, javrate.com
