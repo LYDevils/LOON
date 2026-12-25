@@ -1,7 +1,8 @@
-// JavRate 分片补签名 v3：签名约 30 秒过期，剩余 15 秒即提前续签（减少拉进度撞上续签等待），过期时自动重抓 player 页刷新。
+// JavRate 分片补签名 v4：签名约 30 秒过期，剩余 15 秒即提前续签（减少拉进度撞上续签等待），过期时自动重抓 player 页刷新。
 // 1) 拦截 www.javrate.com/player/v2*：存下 player URL（刷新签名用）。
-// 2) cloud-hot playlist 带 token：存 "目录前缀\nquery"（query 含 expires）。
-// 3) 分片/子 playlist 无 token：签名未过期直接拼；已过期/将过期则
+// 2) cloud-hot playlist 带 token 且未过期：存 "目录前缀\nquery"（query 含 expires）。
+// 3) playlist 带 token 但已过期/将过期（Rex 缓存资源后切清晰度）：刷新签名并重写 URL query。
+// 4) 分片/子 playlist 无 token：签名未过期直接拼；已过期/将过期则
 //    用存下的 player URL 重新请求，解析新 playlist 的 query 后再拼。
 (function () {
   var url = ($request && $request.url) || "";
@@ -28,10 +29,11 @@
     if (v > 1000000000000) v = Math.floor(v / 1000); // 毫秒转秒
     return v;
   }
+  var replaceQuery = false; // 原请求已带旧签名时，重写 query 而不是追加
   function applyQuery(prefix, queryStr, relBase) {
     // 用新目录前缀 + 相对路径，目录变化时也能对上
     var rel = path.slice((relBase || prefix).length);
-    $done({ url: prefix + rel + "?" + queryStr + (query ? "&" + query : "") });
+    $done({ url: prefix + rel + "?" + queryStr + (!replaceQuery && query ? "&" + query : "") });
   }
   // 存储格式：目录前缀\nquery[\n旧目录前缀(刷新后目录变化时的别名)]
   function parseSaved(raw) {
@@ -44,20 +46,39 @@
     return "";
   }
 
-  // ---- playlist 带签名：存下来 ----
+  var now0 = Math.floor(Date.now() / 1000);
+  // ---- playlist 带签名：未过期存下来；已过期/将过期走刷新重写 ----
+  var expiredPlaylist = false;
   if (query.indexOf("token=") >= 0) {
-    if (path.slice(-5) === ".m3u8") {
-      $persistentStore.write(rootPrefix(path) + "\n" + query, "javrate_token");
+    var exp0 = expiresOf(query);
+    if (path.slice(-5) !== ".m3u8" || !exp0 || exp0 - now0 > 15) {
+      if (path.slice(-5) === ".m3u8") {
+        $persistentStore.write(rootPrefix(path) + "\n" + query, "javrate_token");
+      }
+      $done({});
+      return;
     }
-    $done({});
-    return;
+    expiredPlaylist = true;
+    replaceQuery = true;
   }
 
-  // ---- 无签名请求：拼签名，过期先刷新 ----
+  // ---- 无签名请求拼签名 / 过期 playlist 重写签名：过期先刷新 ----
   var rec = parseSaved($persistentStore.read("javrate_token"));
   var prefix = rec.prefix;
   var savedQuery = rec.query;
   var relBase = relBaseOf(rec);
+  if (expiredPlaylist) {
+    // 只刷新与已存签名同目录的 playlist，避免把别部影片的签名套过来；
+    // 已存签名本身更新时直接用它重写，不必再抓 player 页。
+    if (!relBase) { $done({}); return; }
+    if (savedQuery && expiresOf(savedQuery) - now0 > 15) {
+      applyQuery(prefix, savedQuery, relBase);
+      return;
+    }
+    prefix = rootPrefix(path);
+    savedQuery = query;
+    relBase = prefix;
+  }
   if (!prefix || !savedQuery || !relBase) { $done({}); return; }
 
   var exp = expiresOf(savedQuery);
