@@ -1,5 +1,5 @@
 #!name = JavRate 分片补签名
-#!desc = Rex 播放 JavRate 时，给 cloud-hot 分片请求自动拼上 playlist 的签名参数；签名约 30 秒过期，过期时自动重抓 player 页刷新，避免播几秒就断。
+#!desc = Rex 播放 JavRate 时，给 cloud-hot 分片请求自动拼上 playlist 的签名参数；签名约 30 秒过期，过期时自动重抓 player 页刷新，避免播几秒就断。v5 多影片签名映射，修 Rex 缓存旧资源点播 403。
 #!author = Muse for Mia
 #!system = iOS,iPadOS
 #!loon_version = 3.5.1(983)
@@ -8,6 +8,7 @@
 
 [Script]
 request if ${url} ~= /^https:\/\/(www\.)?javrate\.com\/player\/v2/ then script("https://raw.githubusercontent.com/LYDevils/LOON/main/javrate-token.js") with tag="JavRate存播放页", timeout=5
+response if ${url} ~= /^https:\/\/(www\.)?javrate\.com\/player\/v2/ then script("https://raw.githubusercontent.com/LYDevils/LOON/main/javrate-token.js") with tag="JavRate存签名映射", timeout=5, requires_body=true
 request if ${url} ~= /^https:\/\/cloud-hot-\d+\.avking\.xyz\/.*\.(m3u8|ts|m4s)(\?|$)/ then script("https://raw.githubusercontent.com/LYDevils/LOON/main/javrate-token.js") with tag="JavRate补签名", timeout=15
 
 [MitM]

@@ -1,0 +1,13 @@
+#!name = 肉视频 PNG-HLS 解包
+#!desc = Rex 播放肉视频时，把 PNG 包装的播放列表和分片解包成标准 m3u8/TS，修复黑屏和无法快进。只拦截 rou.video。
+#!author = Muse for Mia
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!tag = Rex,播放
+#!type = normal
+
+[Script]
+request if ${url} ~= /^https:\/\/rou\.video\/api\/hls(-seg)?(\/|\?)/ then script("https://raw.githubusercontent.com/LYDevils/LOON/main/rouvideo-unwrap.js") with tag="肉视频解包", timeout=30
+
+[MitM]
+hostname = %APPEND% rou.video
