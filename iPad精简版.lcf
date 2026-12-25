@@ -1,0 +1,217 @@
+# iPad精简版 - 独立配置（服务组全留，插件仅安全必要）
+# 脱敏版：订阅地址/token、WiFi SSID、个人直连域名已换占位符（YOUR_TOKEN_HERE / YOUR_WIFI_SSID / personal-direct-*），使用前替换为自己的。
+# MITM证书未随文件迁移：切换后需在Loon里生成/安装证书
+# Loon 进阶配置全类型版
+# Date: 2026-03-28 14:42:32
+# Author: https://t.me/iKeLee
+# 更多插件可前往 https://hub.kelee.one 安装
+
+[General]
+mitm-on-wifi-access = false
+# 基础网络栈设置：决定 IPv4/IPv6 的工作方式。
+ip-mode = dual
+ipv6-vif = auto
+# DNS 设置：优先使用系统 DNS，并补充公共 DNS / DoH 作为解析后备。
+dns-server = system,223.5.5.5,119.29.29.29
+doh-server = https://223.5.5.5/dns-query
+# 开启 SNI 嗅探，帮助分流规则识别更多 HTTPS 目标。
+sni-sniffing = true
+# UDP / 游戏兼容设置：保留 STUN，并让 UDP 回落直连，降低登录和建连异常概率。
+disable-stun = false
+dns-reject-mode = LoopbackIP
+domain-reject-mode = DNS
+udp-fallback-mode = DIRECT
+# 局域网代理入口：仅在 allow-wifi-access=true 时才会对外提供。
+wifi-access-http-port = 7222
+wifi-access-socks5-port = 7221
+allow-wifi-access = false
+# 自动跟随系统网络接口切换出站。
+interface-mode = auto
+# 对指定域名返回真实 IP，避免 FakeIP 干扰登录、拉资源和回源。
+real-ip = *.qq.com,*.gtimg.cn,*.gtimg.com,*.qcloud.com,*.myqcloud.com,*.gcloudcs.com,*.qlogo.cn,*.qpic.cn,*.idqqimg.com,*.wechat.com,*.weixin.qq.com
+# 测速与切换相关：控制策略组测速超时，以及切换策略时是否主动断开现有连接。
+test-timeout = 5
+disconnect-on-policy-change = false
+# 网络连通性检测地址：分别用于系统联网检测和节点测速。
+internet-test-url = https://cp.cloudflare.com/generate_204
+proxy-test-url = https://www.gstatic.com/generate_204
+# 资源辅助：远程资源解析器、GeoIP 库、ASN 库下载地址。
+resource-parser = https://www.nsloon.com/openloon/import?plugin=https://raw.githubusercontent.com/mc2u/Loon/refs/heads/main/Plugins/loon_resource_parser.lpx
+geoip-url = https://geodata.kelee.one/Country-Masaiki.mmdb
+ipasn-url = https://geodata.kelee.one/GeoLite2-ASN-P3TERX.mmdb
+# 这些地址不经过代理，适合局域网、本地域名和系统保留地址。
+skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlytics.com
+# 这些地址直接绕过 TUN，避免系统流量或保留地址误入代理隧道。
+bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
+
+[Proxy]
+loon-ios = tailscale,allow-inbound=true
+
+[Remote Proxy]
+吹雪云 = https://example.com/subscription?token=YOUR_TOKEN_HERE,parser-enabled = true,udp=true,block-quic=true,fast-open=default,vmess-aead=default,skip-cert-verify=true,enabled=true,flexible-sni=false,argument="吹雪 = https://example.com/subscription?token=YOUR_TOKEN_HERE"
+# 远程订阅入口：这里定义机场订阅地址及其基础连接参数。
+
+[Remote Filter]
+# 远程节点筛选：按节点名称关键字自动归类到各地区策略组。
+香港节点 = NameRegex, FilterKey = "^(?=.*((?i)🇭🇰|香港|(\b(HK|HKG|Hong)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+台湾节点 = NameRegex, FilterKey = "^(?=.*((?i)🇹🇼|台湾|(\b(TW|TWN|Tai|Taiwan)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+日本节点 = NameRegex, FilterKey = "^(?=.*((?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|(\b(JP|JPN|Japan)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+韩国节点 = NameRegex, FilterKey = "^(?=.*((?i)🇰🇷|韩国|韓|首尔|(\b(KR|KOR|Korea)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+新国节点 = NameRegex, FilterKey = "^(?=.*((?i)🇸🇬|新加坡|狮|(\b(SG|SGP|Singapore)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+美国节点 = NameRegex, FilterKey = "^(?=.*((?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(\b(US|USA|United States)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+
+[Proxy Group]
+Apple = select,DIRECT,香港自动策略,台湾自动策略,日本自动策略,韩国自动策略,新国自动策略,美国自动策略,REJECT,img-url = https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/apple.png
+# 应用分流策略组：规则命中后会把流量送到这些组里再决定具体节点。
+AI = select,美国手动策略,美国自动策略,香港自动策略,台湾自动策略,日本自动策略,韩国自动策略,新国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChatGPT.png
+Telegram = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png
+YouTube = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
+TikTok = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/chxm1023/Script_X/main/icon/TikTok_1.png
+Twitter = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png
+Twitch = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitch.png
+Instagram = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Instagram.png
+OnlyFans = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/FenBi.png
+Github = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png
+Steam = select,香港自动策略,台湾自动策略,日本自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png
+Google = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png
+Facebook = select,美国自动策略,香港自动策略,台湾自动策略,日本自动策略,韩国自动策略,新国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Facebook.png
+Emby = select,DIRECT,香港自动策略,台湾自动策略,日本自动策略,韩国自动策略,新国自动策略,美国自动策略,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png
+Netflix = select,DIRECT,香港自动策略,台湾自动策略,日本自动策略,韩国自动策略,新国自动策略,美国自动策略,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix_Letter.png
+Rex = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/REX.png
+# --------------------------------
+# 场景策略：同一策略在不同网络环境下可自动切换，例如家里 Wi-Fi 直连、蜂窝网络走代理。
+香港自动场景 = ssid,default=香港自动策略,cellular=香港自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+台湾自动场景 = ssid,default=台湾自动策略,cellular=台湾自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+日本自动场景 = ssid,default=日本自动策略,cellular=日本自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+韩国自动场景 = ssid,default=韩国自动策略,cellular=韩国自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+新国自动场景 = ssid,default=新国自动策略,cellular=新国自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+美国自动场景 = ssid,default=美国自动策略,cellular=美国自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+# --------------------------------
+# 地区策略：手动策略直接选地区节点，自动策略再下钻到测速 / 故障转移 / 负载均衡。
+美国手动策略 = select,美国节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
+香港自动策略 = select,香港故障转移,香港时延优选,香港负载均衡,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png
+台湾自动策略 = select,台湾故障转移,台湾时延优选,台湾负载均衡,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png
+日本自动策略 = select,日本故障转移,日本时延优选,日本负载均衡,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
+韩国自动策略 = select,韩国故障转移,韩国时延优选,韩国负载均衡,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png
+新国自动策略 = select,新国故障转移,新国时延优选,新国负载均衡,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png
+美国自动策略 = select,美国故障转移,美国时延优选,美国负载均衡,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
+# --------------------------------
+# 自动策略：url-test 选低延迟，fallback 选可用节点，load-balance 用于多节点分摊流量。
+香港时延优选 = url-test,香港节点,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png
+台湾时延优选 = url-test,台湾节点,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png
+日本时延优选 = url-test,日本节点,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
+韩国时延优选 = url-test,韩国节点,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png
+新国时延优选 = url-test,新国节点,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png
+美国时延优选 = url-test,美国节点,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
+
+香港故障转移 = fallback,香港节点,interval = 30,max-timeout = 1000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png
+台湾故障转移 = fallback,台湾节点,interval = 30,max-timeout = 1000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png
+日本故障转移 = fallback,日本节点,interval = 30,max-timeout = 1000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
+韩国故障转移 = fallback,韩国节点,interval = 30,max-timeout = 1000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png
+新国故障转移 = fallback,新国节点,interval = 30,max-timeout = 1000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png
+美国故障转移 = fallback,美国节点,interval = 30,max-timeout = 1000,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
+
+香港负载均衡 = load-balance,香港节点,interval = 60,max-timeout = 2000,algorithm = pcc,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png
+台湾负载均衡 = load-balance,台湾节点,interval = 60,max-timeout = 2000,algorithm = pcc,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png
+日本负载均衡 = load-balance,日本节点,interval = 60,max-timeout = 2000,algorithm = pcc,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
+韩国负载均衡 = load-balance,韩国节点,interval = 60,max-timeout = 2000,algorithm = pcc,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png
+新国负载均衡 = load-balance,新国节点,interval = 60,max-timeout = 2000,algorithm = pcc,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png
+美国负载均衡 = load-balance,美国节点,interval = 60,max-timeout = 2000,algorithm = pcc,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
+# --------------------------------
+# 兜底策略：当前面规则都未命中时，由这里统一接管最终去向。
+兜底后备策略 = select,日本自动场景,香港自动场景,台湾自动场景,韩国自动场景,新国自动场景,美国自动场景,DIRECT,REJECT,img-url = https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/fallback.png
+
+[Rule]
+DOMAIN-SUFFIX,muse.ai,AI
+DOMAIN-KEYWORD,personal-direct-1.example.com,DIRECT
+DOMAIN-KEYWORD,personal-direct-2,DIRECT
+DOMAIN-KEYWORD,personal-direct-3,DIRECT
+DOMAIN-KEYWORD,personal-direct-4.example.com,DIRECT
+# 本地规则：只放少量明确需求，避免和远程规则大量重复。
+DOMAIN-KEYWORD,personal-direct-5,DIRECT
+DOMAIN-KEYWORD,onlyfans,OnlyFans
+# FINAL 表示未命中前面任何规则时的最终去向。
+FINAL,兜底后备策略
+
+[Remote Rule]
+https://rule.kelee.one/Loon/Apple.lsr, policy=DIRECT, tag=Apple.lsr, enabled=true
+# 远程规则集：按“应用专属 -> 功能补充 -> 国内直连”分层加载。
+https://gist.github.com/MrRegret/5bb2df7c332157fd35b514af8e635b10/raw, policy=Rex, tag=Rex, enabled=true
+https://rule.kelee.one/Loon/Steam.lsr, policy=Steam, tag=Steam.lsr, enabled=true
+https://rule.kelee.one/Loon/Emby.lsr, policy=Emby, tag=Emby.lsr, enabled=true
+https://rule.kelee.one/Loon/Facebook.lsr, policy=Facebook, tag=Facebook.lsr, enabled=true
+https://rule.kelee.one/Loon/GitHub.lsr, policy=Github, tag=GitHub.lsr, enabled=true
+https://rule.kelee.one/Loon/Google.lsr, policy=Google, tag=Google.lsr, enabled=true
+https://rule.kelee.one/Loon/Instagram.lsr, policy=Instagram, tag=Instagram.lsr, enabled=true
+https://rule.kelee.one/Loon/YouTube.lsr, policy=YouTube, tag=YouTube.lsr, enabled=true
+https://rule.kelee.one/Loon/Twitter.lsr, policy=Twitter, tag=Twitter.lsr, enabled=true
+https://rule.kelee.one/Loon/Twitch.lsr, policy=Twitch, tag=Twitch.lsr, enabled=true
+https://rule.kelee.one/Loon/TikTok.lsr, policy=TikTok, tag=TikTok.lsr, enabled=true
+https://rule.kelee.one/Loon/Telegram.lsr, policy=Telegram, tag=Telegram.lsr, enabled=true
+# AI 规则命中后进入 AI 策略组，便于单独切换出站地区。
+https://loonhub.wuyra.com/Lsr/AI.lsr, policy=AI, tag=人工智能分流, enabled=true
+https://rule.kelee.one/Loon/Netflix.lsr, policy=Netflix, tag=Netflix, enabled=true
+# 这些规则集主要负责国内站点、局域网和地区直连流量。
+https://loonhub.wuyra.com/Lsr/Mainland.lsr, policy=DIRECT, tag=Mainland, enabled=true
+https://kelee.one/Tool/Loon/Lsr/LAN_SPLITTER.lsr, policy=DIRECT, tag=LAN, enabled=true
+https://kelee.one/Tool/Loon/Lsr/REGION_SPLITTER.lsr, policy=DIRECT, tag=CN REGION, enabled=true
+
+[Host]
+# Host 可按 SSID 指定 DNS 服务器，让特定网络环境使用固定解析源。
+ssid:YOUR_WIFI_SSID = server:https://223.5.5.5/dns-query
+
+[Rewrite]
+
+[Script]
+
+[Plugin]
+# 这些插件用于拦截应用内自带 DNS 或减少 DNS 泄漏。
+https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx, tag=HTTPDNS拦截器, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Prevent_DNS_Leaks.lpx, policy=兜底后备策略, tag=DNS防泄漏, enabled=true
+# 这些插件用于观察节点链路状态和节点地理位置。
+https://kelee.one/Tool/Loon/Lpx/TelegramRedirect.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/NodeLinkCheck.lpx, tag=代理链路检测, enabled=false
+https://raw.githubusercontent.com/LYDevils/LOON/refs/heads/main/cleaned/176-AutoPolicy.lpx, enabled=false
+
+# 应用专属插件：按 App 生效的增强或去广告规则。
+# 微信增强放在这里，便于和其他 App 插件分开维护。
+https://loonhub.wuyra.com/Lpx/WeChat_Enhance.lpx, policy=DIRECT, tag=微信增强, enabled=true
+https://kelee.one/Tool/Loon/Lpx/YYVoiceTool_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/PinDuoDuo_remove_ads.lpx, enabled=false
+https://kelee.one/Tool/Loon/Lpx/EcovacsHome_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/KOOK_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/YouTube_remove_ads.lpx, tag=YouTube去广告, enabled=true
+https://kelee.one/Tool/Loon/Lpx/FleaMarket_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/JD_remove_ads.lpx, tag=京东去广告, enabled=false
+https://kelee.one/Tool/Loon/Lpx/NeteaseCloudMusic_remove_ads.lpx, tag=网易云音乐去广告, enabled=true
+https://raw.githubusercontent.com/LYDevils/LOON/main/javrate-token.plugin, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Amap_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/QQMusic_remove_ads.lpx, tag=QQ音乐去广告, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BaiduMap_remove_ads.lpx, enabled=false
+https://kelee.one/Tool/Loon/Lpx/MeetYou_remove_ads.lpx, tag=美柚去广告, enabled=true
+https://kelee.one/Tool/Loon/Lpx/XiaomiSpeaker_remove_ads.lpx, tag=小米音箱去广告, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Bilibili_remove_ads.lpx, tag=哔哩哔哩去广告, enabled=true
+https://raw.githubusercontent.com/LYDevils/LOON/refs/heads/main/cleaned/192-REDnote_remove_ads.lpx, policy=DIRECT, enabled=true
+https://raw.githubusercontent.com/LYDevils/LOON/refs/heads/main/cleaned/193-Weibo_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Cainiao_remove_ads.lpx, tag=菜鸟去广告, enabled=true
+https://kelee.one/Tool/Loon/Lpx/ColorfulClouds_remove_ads.lpx, tag=彩云天气去广告, enabled=true
+https://raw.githubusercontent.com/LYDevils/LOON/refs/heads/main/cleaned/196-Taobao_remove_ads.lpx, enabled=false
+
+# 广谱拦截插件：覆盖全局常见广告、追踪和推广请求。
+https://raw.githubusercontent.com/LYDevils/LOON/refs/heads/main/cleaned/172-BlockAds.lpx, enabled=true
+
+# 工具插件：提供比价、合集、节点检测和脚本管理等附加功能。
+https://kelee.one/Tool/Loon/Lpx/JD_Price.lpx, tag=京东比价, enabled=true
+https://kelee.one/Tool/Loon/Lpx/AppleWeatherEnhancer.lpx, tag=Apple天气增强, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Node_detection_tool.lpx, tag=节点检测工具, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BoxJs.lpx, policy=兜底后备策略, tag=BoxJs, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Sub-Store.lpx, policy=兜底后备策略, tag=Sub-Store, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Script-Hub.lpx, policy=兜底后备策略, tag=Script-Hub, enabled=true
+
+# 这些插件默认关闭，按需手动开启即可。
+https://kelee.one/Tool/Loon/Lpx/QuickSearch.lpx, tag=快捷搜索, enabled=false
+
+[Mitm]
+# ca-p12 / ca-passphrase 为 MITM 证书内容与口令；hostname 留空表示由插件和重写规则自行声明。
+hostname = cloud-hot-1.avking.xyz
+skip-server-cert-verify = false
