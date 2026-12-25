@@ -59,11 +59,13 @@ loon-ios = tailscale,allow-inbound=true
 韩国节点 = NameRegex, FilterKey = "^(?=.*((?i)🇰🇷|韩国|韓|首尔|(\b(KR|KOR|Korea)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
 新国节点 = NameRegex, FilterKey = "^(?=.*((?i)🇸🇬|新加坡|狮|(\b(SG|SGP|Singapore)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
 美国节点 = NameRegex, FilterKey = "^(?=.*((?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(\b(US|USA|United States)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+游戏节点 = NameRegex, FilterKey = "^(?=.*((?i)游戏|🎮|(\b(GAME)(\d+)?\b)))(?!.*((?i)回国|校园)).*$"
+全球节点 = NameRegex, FilterKey = "^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|邀请|好友|失联|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\dG)))).*$"
 
 [Proxy Group]
 Apple = select,DIRECT,香港自动策略,台湾自动策略,日本自动策略,韩国自动策略,新国自动策略,美国自动策略,REJECT,img-url = https://github.com/shindgewongxj/WHATSINStash/raw/main/icon/apple.png
 # 应用分流策略组：规则命中后会把流量送到这些组里再决定具体节点。
-AI = select,美国手动策略,美国自动策略,香港自动策略,台湾自动策略,日本自动策略,韩国自动策略,新国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChatGPT.png
+AI = select,美国手动策略,美国自动策略,香港自动策略,台湾自动策略,日本自动策略,韩国自动策略,新国自动策略,DIRECT,REJECT,香港手动策略,台湾手动策略,日本手动策略,韩国手动策略,新国手动策略,游戏手动策略,全球手动策略,img-url = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChatGPT.png
 Telegram = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png
 YouTube = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
 TikTok = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/chxm1023/Script_X/main/icon/TikTok_1.png
@@ -80,6 +82,14 @@ Netflix = select,DIRECT,香港自动策略,台湾自动策略,日本自动策略
 Rex = select,日本自动策略,香港自动策略,台湾自动策略,韩国自动策略,新国自动策略,美国自动策略,DIRECT,REJECT,img-url = https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/REX.png
 # --------------------------------
 # 场景策略：同一策略在不同网络环境下可自动切换，例如家里 Wi-Fi 直连、蜂窝网络走代理。
+香港手动场景 = ssid,default=香港手动策略,cellular=香港手动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+台湾手动场景 = ssid,default=台湾手动策略,cellular=台湾手动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+日本手动场景 = ssid,default=日本手动策略,cellular=日本手动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+韩国手动场景 = ssid,default=韩国手动策略,cellular=韩国手动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+新国手动场景 = ssid,default=新国手动策略,cellular=新国手动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+美国手动场景 = ssid,default=美国手动策略,cellular=美国手动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+游戏手动场景 = ssid,default=游戏手动策略,cellular=游戏手动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
+全球手动场景 = ssid,default=全球手动策略,cellular=全球手动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
 香港自动场景 = ssid,default=香港自动策略,cellular=香港自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
 台湾自动场景 = ssid,default=台湾自动策略,cellular=台湾自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
 日本自动场景 = ssid,default=日本自动策略,cellular=日本自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
@@ -88,7 +98,14 @@ Rex = select,日本自动策略,香港自动策略,台湾自动策略,韩国自�
 美国自动场景 = ssid,default=美国自动策略,cellular=美国自动策略,"YOUR_WIFI_SSID"=DIRECT,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SSID.png
 # --------------------------------
 # 地区策略：手动策略直接选地区节点，自动策略再下钻到测速 / 故障转移 / 负载均衡。
+香港手动策略 = select,香港节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png
+台湾手动策略 = select,台湾节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png
+日本手动策略 = select,日本节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
+韩国手动策略 = select,韩国节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/KR.png
+新国手动策略 = select,新国节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/SG.png
 美国手动策略 = select,美国节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/US.png
+游戏手动策略 = select,游戏节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/GAME.png
+全球手动策略 = select,全球节点,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Global.png
 香港自动策略 = select,香港故障转移,香港时延优选,香港负载均衡,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/HK.png
 台湾自动策略 = select,台湾故障转移,台湾时延优选,台湾负载均衡,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/TW.png
 日本自动策略 = select,日本故障转移,日本时延优选,日本负载均衡,img-url = https://raw.githubusercontent.com/Orz-3/mini/master/Color/JP.png
