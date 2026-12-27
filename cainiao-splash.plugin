@@ -1,0 +1,14 @@
+#!name = 菜鸟开屏补充拦截
+#!desc = 补现有菜鸟去广告没覆盖的第三方开屏 SDK 配置域名：穿山甲 tnc3/mssdk、阿里妈妈 ef-dongfeng、adtrack、unet。只加规则，不改写、不需要 MITM；与现有菜鸟去广告、广告平台拦截器并存，不重复已拦的 pangolin/ubixioe/gdt。装后需卸载重装菜鸟清开屏缓存再验证。
+#!author = Muse for Mia
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!tag = 去广告,菜鸟
+#!type = normal
+
+[Rule]
+DOMAIN,tnc3-alisc1.zijieapi.com,REJECT
+DOMAIN,mssdk.volces.com,REJECT
+DOMAIN,ef-dongfeng.tanx.com,REJECT
+DOMAIN,adtrack.qianwen.com,REJECT
+DOMAIN,unet.ucweb.com,REJECT
