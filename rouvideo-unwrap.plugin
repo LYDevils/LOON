@@ -10,4 +10,4 @@
 request if ${url} ~= /^https:\/\/rou\.video\/api\/hls(-seg)?(\/|\?)/ then script("https://raw.githubusercontent.com/LYDevils/LOON/main/rouvideo-unwrap.js") with tag="肉视频解包", timeout=30
 
 [MitM]
-hostname = %APPEND% rou.video
+hostname = rou.video
