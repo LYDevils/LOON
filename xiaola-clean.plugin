@@ -1,0 +1,18 @@
+#!name = 小拉出行去广告
+#!desc = 自写：解密小拉网关与配置下发两个域名，递归清理开屏/弹窗广告字段，不动打车业务。装后卸载重装小拉清开屏缓存再验证。
+#!author = Muse for Mia
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!tag = 去广告,小拉出行
+#!type = normal
+
+[Rule]
+AND, ((DOMAIN, avira-gateway.xiaolachuxing.com), (PROTOCOL, QUIC)), REJECT-NO-DROP
+AND, ((DOMAIN, mdap-app-config.xiaolachuxing.com), (PROTOCOL, QUIC)), REJECT-NO-DROP
+
+[Script]
+http-response ^https?:\/\/avira-gateway\.xiaolachuxing\.com\/gateway(\?|$) script-path=https://raw.githubusercontent.com/LYDevils/LOON/main/xiaola-clean.js, requires-body=true, timeout=10, tag=小拉-网关开屏净化
+http-response ^https?:\/\/mdap-app-config\.xiaolachuxing\.com\/ script-path=https://raw.githubusercontent.com/LYDevils/LOON/main/xiaola-clean.js, requires-body=true, timeout=10, tag=小拉-配置开屏净化
+
+[MitM]
+hostname = avira-gateway.xiaolachuxing.com, mdap-app-config.xiaolachuxing.com
