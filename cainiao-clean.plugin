@@ -46,6 +46,8 @@ DOMAIN, tnc3-alisc1.zijieapi.com, REJECT-NO-DROP
 DOMAIN, mssdk.volces.com, REJECT-NO-DROP
 DOMAIN, adgw.alipay.com, REJECT-NO-DROP
 DOMAIN, ef-dongfeng.tanx.com, REJECT-NO-DROP
+DOMAIN, adashx.ut.cainiao.com, REJECT-NO-DROP
+DOMAIN, h-adashx.ut.cainiao.com, REJECT-NO-DROP
 DOMAIN-SUFFIX, cainiao.com, DIRECT
 DOMAIN-SUFFIX, alicdn.com, DIRECT
 DOMAIN, guide-acs.m.taobao.com, DIRECT
